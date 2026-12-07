@@ -374,7 +374,7 @@ class BookstoreApp(tk.Tk):
         self.cmb_k.grid(row=0, column=5, sticky=tk.W, padx=4, pady=4)
 
         ttk.Button(ctrl, text="Запустить k-means", command=self.run_rfm).grid(row=0, column=6, padx=6)
-        ttk.Button(ctrl, text="Записать в БД", command=self.save_rfm_db).grid(row=0, column=7, padx=6)
+        ttk.Button(ctrl, text="Записать в БД", command=self._rfm_db).grid(row=0, column=7, padx=6)
         ttk.Button(ctrl, text="Экспорт .xlsx", command=self.export_rfm_excel).grid(row=0, column=8, padx=6)
 
         self.lbl_metrics = ttk.Label(
@@ -498,22 +498,23 @@ class BookstoreApp(tk.Tk):
             return False
         return True
 
-    def save_rfm_db(self) -> None:
+   def save_rfm_db(self) -> None:
         if not self._ensure_results():
             return
+        report_path = str(self.base_dir / "RFM_Segmentation_Report.xlsx")
         save_results_to_db_and_excel(
             self.db_path,
             self.last_segmented_df,
             self.last_tiers_df,
             self.last_quality_info,
             self.last_period_days,
-            "RFM_Segmentation_Report.xlsx",
+            report_path,
         )
         self.refresh_clients()
         self.refresh_bonuses()
         messagebox.showinfo(
             "Сохранено",
-            "Результаты записаны в таблицы BonusTiers, Clients и ClusteringLogs, а отчёт обновлён.",
+            f"Результаты записаны в таблицы BonusTiers, Clients и ClusteringLogs.\nОтчёт сохранён: {report_path}",
         )
 
     def export_rfm_excel(self) -> None:
