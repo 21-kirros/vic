@@ -1,0 +1,61 @@
+name: Build Executables
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_name: bookstore-linux
+            pyinstaller_args: --onefile --name bookstore_app
+          - os: windows-latest
+            artifact_name: bookstore-windows
+            pyinstaller_args: --onefile --noconsole --name bookstore_app
+          - os: macos-latest
+            artifact_name: bookstore-macos
+            pyinstaller_args: --onefile --windowed --name bookstore_app
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux Tkinter dependency
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas scikit-learn matplotlib openpyxl pyinstaller
+
+      - name: Build executable with PyInstaller
+        run: |
+          pyinstaller ${{ matrix.pyinstaller_args }} \
+            --hidden-import=sklearn.utils._typedefs \
+            --hidden-import=sklearn.neighbors._typedefs \
+            --hidden-import=sklearn.tree._utils \
+            --collect-all openpyxl \
+            app.py
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: dist/*
+        
