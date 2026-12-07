@@ -45,14 +45,7 @@ jobs:
           pip install numpy pandas scikit-learn matplotlib openpyxl pyinstaller
           
       - name: Build executable with PyInstaller
-        shell: bash
-        run: |
-          pyinstaller ${{ matrix.pyinstaller_args }} \
-            --hidden-import=sklearn.utils._typedefs \
-            --hidden-import=sklearn.neighbors._typedefs \
-            --hidden-import=sklearn.tree._utils \
-            --collect-all openpyxl \
-            app.py
+        run: pyinstaller ${{ matrix.pyinstaller_args }} --hidden-import=sklearn.utils._typedefs --hidden-import=sklearn.neighbors._typedefs --hidden-import=sklearn.tree._utils --collect-all openpyxl app.py
       
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
