@@ -100,7 +100,6 @@ class BookstoreApp(tk.Tk):
                     ON Clients(tier_id);
             """)
 
-            # Если база новая и пустая — добавляем тестовые данные
             count = cur.execute("SELECT COUNT(*) FROM Clients").fetchone()[0]
             if count == 0:
                 cur.executemany(
@@ -374,7 +373,7 @@ class BookstoreApp(tk.Tk):
         self.cmb_k.grid(row=0, column=5, sticky=tk.W, padx=4, pady=4)
 
         ttk.Button(ctrl, text="Запустить k-means", command=self.run_rfm).grid(row=0, column=6, padx=6)
-        ttk.Button(ctrl, text="Записать в БД", command=self._rfm_db).grid(row=0, column=7, padx=6)
+        ttk.Button(ctrl, text="Записать в БД", command=self.save_rfm_db).grid(row=0, column=7, padx=6)
         ttk.Button(ctrl, text="Экспорт .xlsx", command=self.export_rfm_excel).grid(row=0, column=8, padx=6)
 
         self.lbl_metrics = ttk.Label(
@@ -498,7 +497,7 @@ class BookstoreApp(tk.Tk):
             return False
         return True
 
-   def save_rfm_db(self) -> None:
+    def save_rfm_db(self) -> None:
         if not self._ensure_results():
             return
         report_path = str(self.base_dir / "RFM_Segmentation_Report.xlsx")
