@@ -570,5 +570,5 @@ class BookstoreApp(tk.Tk):
 
 
 if __name__ == "__main__":
-    app = BookstoreApp("bookstore_wholesale.db")
+    app = BookstoreApp()
     app.mainloop()
